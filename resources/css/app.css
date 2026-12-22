@@ -59,6 +59,13 @@
     .said { width: fit-content; max-width: min(32rem, 85%); border: 2px solid var(--color-ink); border-radius: 4px; padding: 0.7rem 0.95rem; overflow-wrap: anywhere; white-space: pre-line; }
     .said-mine { margin-left: auto; background: var(--color-ink); color: #fff; }
 
+    [data-locate] { min-width: 10.5rem; }
+    [data-locate][aria-busy='true'] { cursor: progress; background: var(--color-wash); color: var(--color-mute); }
+    [data-locate-status] { color: var(--color-mute); }
+    [data-locate-status][data-kind='found'] { color: var(--color-ink); font-weight: 700; }
+    [data-locate-status][data-kind='problem'] { max-width: 42rem; border: 2px solid var(--color-ink); border-radius: 4px; background: var(--color-group-a); padding: 0.7rem 0.9rem; color: var(--color-ink); }
+    select.found { animation: fresh 1.6s ease-out; }
+
     .fresh { animation: fresh 1.6s ease-out; }
     @keyframes fresh { from { background: var(--color-group-a); } }
 

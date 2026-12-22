@@ -12,6 +12,6 @@
         </select>
         <button type="button" data-locate class="btn" hidden>Use my location</button>
     </div>
-    <p data-locate-status role="status" class="mt-1 text-sm text-mute empty:hidden"></p>
+    <p data-locate-status role="status" class="mt-2 empty:hidden"></p>
     @error('place')<p class="mt-1 font-semibold text-vein">{{ $message }}</p>@enderror
 </div>

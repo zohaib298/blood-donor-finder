@@ -2,15 +2,32 @@ const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
 /* Turn the browser's position into a neighbourhood here on the device:
    the exact position is never sent anywhere. */
+const LOCATION_PROBLEM = {
+    1: 'Location is blocked for this site. Tap the icon beside the web address, allow Location, then try again. Inside WhatsApp or Facebook, open this page in Chrome or Safari first. Or choose the area from the list.',
+    2: 'Your device could not find where you are. Turn on Location in its settings and try again, or choose the area from the list.',
+    3: 'Finding you took too long. Try again, or choose the area from the list.',
+};
+
+const position = (options) => new Promise((ok, fail) => { navigator.geolocation.getCurrentPosition(ok, fail, options); });
+
 $$('[data-place-picker]').forEach((el) => {
     const button = el.querySelector('[data-locate]');
     const status = el.querySelector('[data-locate-status]');
     const select = el.querySelector('select');
+    const label = button.textContent;
+    const say = (text, kind = '') => { status.textContent = text; status.dataset.kind = kind; };
     if (!navigator.geolocation) return;
     button.hidden = false;
-    button.addEventListener('click', () => {
-        status.textContent = 'Finding your area…';
-        navigator.geolocation.getCurrentPosition(({ coords }) => {
+    select.addEventListener('change', () => say(''));
+    button.addEventListener('click', async () => {
+        if (button.getAttribute('aria-busy') === 'true') return;
+        button.setAttribute('aria-busy', 'true');
+        button.textContent = 'Finding you…';
+        say('This can take a few seconds. If your browser asks, choose Allow.');
+        try {
+            // The quick way first (Wi-Fi and mobile network), then GPS if that finds nothing.
+            const { coords } = await position({ timeout: 10000, maximumAge: 600000 })
+                .catch((e) => { if (e.code === 1) throw e; return position({ timeout: 15000, enableHighAccuracy: true }); });
             let best = { km: Infinity };
             for (const [city, areas] of Object.entries(JSON.parse(el.dataset.areas))) {
                 for (const [area, [lat, lng]] of Object.entries(areas)) {
@@ -18,13 +35,20 @@ $$('[data-place-picker]').forEach((el) => {
                     if (km < best.km) best = { km, city, area };
                 }
             }
-            if (best.km > 40) {
-                status.textContent = 'You are outside the five cities in this demo. Choose an area from the list.';
-                return;
+            if (best.km > 150) {
+                say(`You are far from the cities in this demo (${Object.keys(JSON.parse(el.dataset.areas)).join(', ')}). Choose an area from the list.`, 'problem');
+            } else {
+                select.value = `${best.city}|${best.area}`;
+                select.classList.remove('found');
+                void select.offsetWidth;
+                select.classList.add('found');
+                say(best.km > 15 ? `The closest area in this demo is ${best.area}, ${best.city}, ${Math.round(best.km)} km from you.` : `Found you: ${best.area}, ${best.city}.`, 'found');
             }
-            select.value = `${best.city}|${best.area}`;
-            status.textContent = `Set to ${best.area}, the closest area to you.`;
-        }, () => { status.textContent = 'Location is blocked. Choose an area from the list.'; }, { timeout: 15000, maximumAge: 300000 });
+        } catch (e) {
+            say(LOCATION_PROBLEM[e.code] ?? LOCATION_PROBLEM[2], 'problem');
+        }
+        button.removeAttribute('aria-busy');
+        button.textContent = label;
     });
 });
 
