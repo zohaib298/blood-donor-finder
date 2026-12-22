@@ -20,8 +20,9 @@
                 <svg viewBox="0 0 24 24" class="h-7 w-7 text-vein" fill="currentColor" aria-hidden="true"><path d="M12 1c6 8 9 11.500 9 15a9 9 0 0 1-18 0C3 12.500 6 9 12 1z"/></svg>
                 Blood Donor Finder
             </a>
-            <nav class="flex items-center gap-5 font-semibold">
+            <nav class="flex flex-wrap items-center gap-x-5 gap-y-1 font-semibold">
                 @if ($visitor->request)<a href="{{ route('ask.show', $visitor->request) }}" class="hover:text-vein">My request</a>@endif
+                @unless ($chats->isEmpty())<a href="{{ route('messages') }}" class="hover:text-vein">Messages</a>@endunless
                 <a href="{{ route('give') }}" class="hover:text-vein">{{ $visitor->donor ? 'My donor card' : 'Give blood' }}</a>
                 <a href="{{ route('dashboard') }}" class="hover:text-vein">Dashboard</a>
             </nav>

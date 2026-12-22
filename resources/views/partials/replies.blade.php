@@ -21,9 +21,10 @@
                 <div class="min-w-0 flex-1 basis-52">
                     <p><strong>{{ $d->name }}</strong>, {{ $d->area }}, {{ $r['km'] < 1 ? 'same area' : number_format($r['km'], 1).' km' }}</p>
                     <p>“{{ $r['text'] }}”</p>
-                    @if ($in)<p class="mt-1 font-bold">Confirmed. Their phone number would appear here.</p>
+                    @if ($in)<p class="mt-1 font-bold">Confirmed. You have their number now.</p>
                     @elseif ($r['yes'])<p class="text-sm text-mute">Match {{ $r['score'] }} of 100. Answers {{ $d->reply_rate }}% of requests.</p>@endif
                 </div>
+                @if ($in)<a href="{{ route('contact', $d->key) }}" class="btn">Contact {{ Str::before($d->name, ' ') }}</a>@endif
                 @if ($r['yes'] && ! $in && ! $done)
                     <form method="POST" action="{{ route('ask.confirm', $request) }}">@csrf<input type="hidden" name="donor" value="{{ $d->key }}"><button class="btn btn-main">Confirm {{ Str::before($d->name, ' ') }}</button></form>
                 @endif

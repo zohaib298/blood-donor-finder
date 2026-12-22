@@ -12,10 +12,11 @@ Choose a blood group and an area, see which donors nearby can give today, ask th
 - **Finds donors who can really give.** Compatible groups only (`BloodGroup.php`), and nobody who gave in the last 12 weeks. Each donor gets a match score from distance, blood group and how often they answer (`Matcher.php`).
 - **Widens the search by itself.** A request starts within 5 km. If too few people say yes, it goes to 12 km, then 40 km, and stops as soon as every bag has a donor (`Dispatch.php`). Every step is listed on the page.
 - **Shows it live.** Answers arrive on the page and on a map, with a ring for how far the search has gone.
+- **Contact one donor.** Write to anyone on the list. Once they agree, their WhatsApp and call buttons appear. Conversations live in the visitor's own encrypted cookie (`Chats.php`). Demo donors have no phone numbers, because an invented one could belong to somebody.
 - **Dashboard.** Shortages by region and blood group, donors finishing their rest in each of the next 12 weeks, and open requests.
 - **Donor card.** Requests nearby you can help, offers, a rest timer, a calendar reminder for the day you can give again, pause and delete.
 - **JSON API** at `/developers`: donors, compatibility, shortages, hospitals and message reading.
-- **Protects donors.** A first name and an area, never a phone number. Maps show areas, not people. "Use my location" picks the area on the device; the exact position is never sent to the server.
+- **Protects donors.** Lists show a first name and an area. A phone number is shared only after the donor agrees. Maps show areas, not people. "Use my location" picks the area on the device; the exact position is never sent to the server.
 
 ## How the demo works
 
@@ -47,7 +48,7 @@ npm install && npm run build
 php artisan serve
 ```
 
-Tests: `php artisan test`. 35 tests: the full compatibility table, rest periods, match order, when the search widens and stops, real-life messages, shortage levels, the API, and that one visitor cannot open another's request.
+Tests: `php artisan test`. 40 tests: when a number is shared, the full compatibility table, rest periods, match order, when the search widens and stops, real-life messages, shortage levels, the API, and that one visitor cannot open another's request.
 
 Area positions and hospital names © OpenStreetMap contributors (ODbL). Map by OpenFreeMap and OpenMapTiles. Font: Archivo (OFL).
 

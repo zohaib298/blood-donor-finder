@@ -165,6 +165,27 @@ $$('[data-columns]').forEach((fig) => {
     });
 });
 
+/* Conversation: fetch the donor's answer when it is due. */
+const chat = document.getElementById('chat');
+if (chat) {
+    let tries = 0;
+    const check = async () => {
+        if (chat.dataset.waiting !== '1' || tries++ > 40) return;
+        try {
+            const res = await fetch(location.href, { headers: { 'X-Requested-With': 'fetch' } });
+            const next = new DOMParser().parseFromString(res.ok ? await res.text() : '', 'text/html').getElementById('chat');
+            if (next && next.dataset.waiting !== '1') {
+                chat.dataset.waiting = '0';
+                chat.replaceChildren(...next.childNodes);
+                chat.querySelector('.said:not(.said-mine):last-child')?.classList.add('fresh');
+                return;
+            }
+        } catch { /* offline for a moment: try again */ }
+        setTimeout(check, 1500);
+    };
+    setTimeout(check, 2500);
+}
+
 /* Request page: bring in new answers while donors are still replying. */
 const replies = document.getElementById('replies');
 if (replies) {

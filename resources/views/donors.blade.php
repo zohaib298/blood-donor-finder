@@ -11,8 +11,8 @@
     </aside>
     <div>
         <h1 class="text-3xl font-black tracking-tight sm:text-4xl">{{ ucfirst($bg::spoken($group)) }} donors near {{ $place->area }}</h1>
-        <p class="mt-2 max-w-prose text-mute">We show a first name and an area, never a phone number. A donor’s number is shared only after they agree to come and you confirm them.</p>
-        <a href="{{ route('ask', ['group' => $group, 'place' => $place->value()]) }}" class="btn btn-main mt-5 w-full px-8 text-lg sm:w-auto">Ask donors</a>
+        <p class="mt-2 max-w-prose text-mute">Ask them all at once, or contact one donor yourself. A donor’s phone number appears only after they agree to help.</p>
+        <a href="{{ route('ask', ['group' => $group, 'place' => $place->value()]) }}" class="btn btn-main mt-5 w-full px-8 text-lg sm:w-auto">Ask the best matches</a>
 
         @if ($same->isNotEmpty())
             <div class="mt-6 h-72 rounded-[4px] overflow-hidden border-2 border-ink bg-wash" data-map data-here="{{ json_encode([$place->lat, $place->lng, $place->area]) }}" data-points="{{ json_encode($points) }}" role="img" aria-label="Map of areas with {{ $bg::spoken($group) }} donors"></div>
@@ -23,7 +23,7 @@
             <section class="mt-7">
                 <h2 class="flex items-baseline justify-between border-b-2 border-ink pb-1.5 text-lg font-extrabold">{{ $label }} <span class="font-normal text-mute tabular-nums">{{ $donors->count() }}</span></h2>
                 <ul class="grid sm:grid-cols-2 sm:gap-x-10">
-                    @foreach ($donors as $d)<x-donor-row :donor="$d" :place="$place" @class(['more' => $loop->index >= 8]) />@endforeach
+                    @foreach ($donors as $d)<x-donor-row :donor="$d" :place="$place" :group="$group" @class(['more' => $loop->index >= 8]) />@endforeach
                 </ul>
                 @if ($donors->count() > 8)<button type="button" data-more class="link mt-3" hidden>Show all {{ $donors->count() }}</button>@endif
             </section>
@@ -42,7 +42,7 @@
             <section class="mt-10">
                 <h2 class="border-b-2 border-ink pb-1.5 text-lg font-extrabold">Other groups that can match</h2>
                 <p class="mt-2 max-w-prose text-mute">Their red cells suit a {{ $bg::spoken($group) }} patient. The hospital decides whether to use them.</p>
-                <ul class="grid sm:grid-cols-2 sm:gap-x-10">@foreach ($others as $d)<x-donor-row :donor="$d" :place="$place" />@endforeach</ul>
+                <ul class="grid sm:grid-cols-2 sm:gap-x-10">@foreach ($others as $d)<x-donor-row :donor="$d" :place="$place" :group="$group" />@endforeach</ul>
             </section>
         @elseif (! $otherGroups)
             <p class="mt-10 max-w-prose border-t border-line pt-5">Only O negative donors can give to an O negative patient, so start early and ask the blood bank to look as well.</p>

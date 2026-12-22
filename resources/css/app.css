@@ -55,6 +55,10 @@
     .pick input:checked + .bag-label { outline: 5px solid var(--color-vein); outline-offset: 3px; }
     .pick input:focus-visible + .bag-label { outline: 5px dashed var(--color-vein); outline-offset: 3px; }
 
+    /* Conversation with a donor: theirs on the left, yours on the right. */
+    .said { width: fit-content; max-width: min(32rem, 85%); border: 2px solid var(--color-ink); border-radius: 4px; padding: 0.7rem 0.95rem; overflow-wrap: anywhere; white-space: pre-line; }
+    .said-mine { margin-left: auto; background: var(--color-ink); color: #fff; }
+
     .fresh { animation: fresh 1.6s ease-out; }
     @keyframes fresh { from { background: var(--color-group-a); } }
 
