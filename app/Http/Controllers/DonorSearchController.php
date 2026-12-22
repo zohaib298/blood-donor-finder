@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Donor;
 use App\Support\Areas;
 use App\Support\BloodGroup;
+use App\Support\Matcher;
 use App\Support\Place;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -31,7 +32,9 @@ class DonorSearchController extends Controller
         $place = Place::parse($input['place']);
         $others = array_slice(BloodGroup::donorsFor($group), 1);
         $ready = fn (array $groups) => Donor::listed()->ready()->whereIn('city', Areas::reach($place->city))
-            ->whereIn('blood_group', $groups)->nearest($place->lat, $place->lng)->get();
+            ->whereIn('blood_group', $groups)->get()
+            ->each(fn (Donor $d) => $d->score = Matcher::score($d, $group, $place->lat, $place->lng))
+            ->sortByDesc('score')->values();
 
         $same = $ready([$group]);
         $resting = Donor::listed()->resting()->whereIn('city', Areas::reach($place->city))->where('blood_group', $group)->orderBy('last_donated_on')->get();
@@ -44,6 +47,7 @@ class DonorSearchController extends Controller
             'others' => $others ? $ready($others)->take(12) : collect(),
             'otherGroups' => $others,
             'resting' => $resting,
+            'points' => $same->groupBy(fn (Donor $d) => "{$d->city}|{$d->area}")->map(fn ($g) => ['area' => $g[0]->area, 'lat' => $g[0]->lat, 'lng' => $g[0]->lng, 'n' => $g->count()])->values(),
         ]);
     }
 
@@ -52,7 +56,7 @@ class DonorSearchController extends Controller
     {
         $labels = ['Within 3 km', '3 to 8 km', 'More than 8 km'];
 
-        return $donors->groupBy(function (Donor $d) use ($place, $labels) {
+        return $donors->sortBy(fn (Donor $d) => $d->distanceKm($place->lat, $place->lng))->groupBy(function (Donor $d) use ($place, $labels) {
             $km = $d->distanceKm($place->lat, $place->lng);
             foreach (self::BANDS as $i => $edge) {
                 if ($km < $edge) {
@@ -61,6 +65,6 @@ class DonorSearchController extends Controller
             }
 
             return end($labels);
-        })->all();
+        })->map(fn ($g) => $g->sortByDesc('score')->values())->all();
     }
 }

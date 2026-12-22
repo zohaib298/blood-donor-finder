@@ -2,12 +2,9 @@
 @source '../views/**/*.blade.php';
 
 @font-face { font-family: 'Archivo'; src: url('../fonts/archivo.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
-/* Cut down to the letters the interface uses: scripts/subset-urdu.sh */
-@font-face { font-family: 'Nastaliq'; src: url('../fonts/nastaliq.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 
 @theme {
     --font-sans: 'Archivo', ui-sans-serif, system-ui, sans-serif;
-    --font-urdu: 'Nastaliq', 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif;
     --color-ink: #1c1719;
     --color-mute: #635a5d;
     --color-line: #d9d3d5;
@@ -35,8 +32,6 @@
 }
 
 @layer components {
-    .urdu { font-family: var(--font-urdu); line-height: 2.1; direction: rtl; }
-
     .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; border: 2px solid var(--color-ink); border-radius: 3px; padding: 0.5rem 1.1rem; font-weight: 700; background: #fff; }
     .btn:hover { background: var(--color-wash); }
     .btn-main { border-color: var(--color-vein); background: var(--color-vein); color: #fff; }
@@ -62,4 +57,15 @@
 
     .fresh { animation: fresh 1.6s ease-out; }
     @keyframes fresh { from { background: var(--color-group-a); } }
+
+    /* Map markers: one square per area, never one per person. */
+    .spot { display: grid; place-items: center; border: 2px solid var(--color-ink); border-radius: 4px; background: #fff; color: var(--color-ink); font: 800 14px/1 var(--font-sans); }
+    .spot-yes { background: var(--color-vein); color: #fff; }
+    .spot-waiting { background: var(--color-group-a); }
+    .spot-no { border-style: dashed; color: var(--color-mute); }
+    .spot-here { border-radius: 50%; background: var(--color-ink); color: #fff; font-size: 12px; }
+    .maplibregl-map { font-family: var(--font-sans) !important; }
+
+    .column { fill: var(--color-vein); }
+    .column-hit:hover + .column, .column-hit:focus + .column { fill: var(--color-ink); }
 }

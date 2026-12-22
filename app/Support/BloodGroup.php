@@ -7,11 +7,6 @@ class BloodGroup
 {
     public const ALL = ['O+', 'A+', 'B+', 'AB+', 'O-', 'A-', 'B-', 'AB-'];
 
-    private const URDU = [
-        'O+' => 'او پازیٹو', 'A+' => 'اے پازیٹو', 'B+' => 'بی پازیٹو', 'AB+' => 'اے بی پازیٹو',
-        'O-' => 'او نیگیٹو', 'A-' => 'اے نیگیٹو', 'B-' => 'بی نیگیٹو', 'AB-' => 'اے بی نیگیٹو',
-    ];
-
     public static function abo(string $group): string
     {
         return rtrim($group, '+-');
@@ -20,11 +15,6 @@ class BloodGroup
     public static function isNegative(string $group): bool
     {
         return str_ends_with($group, '-');
-    }
-
-    public static function urdu(string $group): string
-    {
-        return self::URDU[$group];
     }
 
     /** "B positive" – how it is said, and how screen readers should read it. */

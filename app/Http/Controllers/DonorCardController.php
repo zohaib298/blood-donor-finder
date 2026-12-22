@@ -81,6 +81,20 @@ class DonorCardController extends Controller
         return to_route('give')->with('status', 'Saved. Nobody will ask you again until you are ready.');
     }
 
+    /** A calendar file for the day this donor can give again. */
+    public function reminder(): \Illuminate\Http\Response
+    {
+        $day = $this->donor()->readyOn();
+        abort_unless($day && $day->isFuture(), 404);
+        $lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Blood Donor Finder demo//EN', 'BEGIN:VEVENT',
+            'UID:'.$this->donor()->key.'@blood-donor-finder', 'DTSTAMP:'.now()->utc()->format('Ymd\THis\Z'),
+            'DTSTART;VALUE=DATE:'.$day->format('Ymd'), 'DTEND;VALUE=DATE:'.$day->copy()->addDay()->format('Ymd'),
+            'SUMMARY:You can give blood again', 'DESCRIPTION:Your 12-week rest is over. The blood bank will check you before you give.',
+            'END:VEVENT', 'END:VCALENDAR', ''];
+
+        return response(implode("\r\n", $lines), 200, ['Content-Type' => 'text/calendar; charset=utf-8', 'Content-Disposition' => 'attachment; filename="give-blood-again.ics"']);
+    }
+
     public function pause(): RedirectResponse
     {
         $donor = $this->donor();

@@ -3,10 +3,7 @@
 @php($bg = \App\Support\BloodGroup::class)
 <form method="GET" action="{{ route('donors') }}">
     <fieldset>
-        <legend class="flex w-full flex-wrap items-end justify-between gap-x-8">
-            <span class="text-4xl leading-tight font-black tracking-tight sm:text-5xl" role="heading" aria-level="1">Which blood group is needed?</span>
-            <span lang="ur" class="urdu text-2xl sm:text-3xl">کون سا بلڈ گروپ چاہیے؟</span>
-        </legend>
+        <legend class="text-4xl leading-tight font-black tracking-tight sm:text-5xl"><h1>Which blood group is needed?</h1></legend>
         <x-group-picker big class="mt-6 sm:mt-7" />
     </fieldset>
     <div class="mt-7 grid items-start gap-4 md:grid-cols-[1fr_auto]">
@@ -14,6 +11,7 @@
         <button class="btn btn-main px-8 text-lg md:mt-[1.9rem]">Find donors</button>
     </div>
 </form>
+<p class="mt-5 text-lg">Got a WhatsApp message asking for blood? <a href="{{ route('ask') }}#paste" class="link">Paste it and we’ll fill in the form</a></p>
 
 <section class="mt-16 grid gap-x-14 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)]">
     <div>
@@ -26,7 +24,7 @@
             <a href="{{ route('give') }}" class="btn mt-4">Make a donor card</a>
         </div>
     </div>
-    <div class="overflow-x-auto">
+    <div class="relative overflow-x-auto">
         <table class="w-full border-separate border-spacing-1 text-center">
             <caption class="sr-only">Red cell compatibility between donor and patient blood groups</caption>
             <thead><tr><th scope="col" class="pr-1 text-left text-sm leading-tight font-semibold">Patient</th>

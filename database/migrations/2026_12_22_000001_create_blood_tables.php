@@ -20,6 +20,7 @@ return new class extends Migration
             $table->decimal('lng', 8, 4);
             $table->date('last_donated_on')->nullable();
             $table->unsignedSmallInteger('donations')->default(0);
+            $table->unsignedTinyInteger('reply_rate')->default(80);
             $table->boolean('paused')->default(false);
             $table->timestamps();
             $table->index(['city', 'blood_group']);

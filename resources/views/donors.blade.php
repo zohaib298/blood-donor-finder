@@ -12,7 +12,12 @@
     <div>
         <h1 class="text-3xl font-black tracking-tight sm:text-4xl">{{ ucfirst($bg::spoken($group)) }} donors near {{ $place->area }}</h1>
         <p class="mt-2 max-w-prose text-mute">We show a first name and an area, never a phone number. A donor’s number is shared only after they agree to come and you confirm them.</p>
-        <a href="{{ route('ask', ['group' => $group, 'place' => $place->value()]) }}" class="btn btn-main mt-5 w-full px-8 text-lg sm:w-auto">Ask the nearest donors</a>
+        <a href="{{ route('ask', ['group' => $group, 'place' => $place->value()]) }}" class="btn btn-main mt-5 w-full px-8 text-lg sm:w-auto">Ask donors</a>
+
+        @if ($same->isNotEmpty())
+            <div class="mt-6 h-72 rounded-[4px] overflow-hidden border-2 border-ink bg-wash" data-map data-here="{{ json_encode([$place->lat, $place->lng, $place->area]) }}" data-points="{{ json_encode($points) }}" role="img" aria-label="Map of areas with {{ $bg::spoken($group) }} donors"></div>
+            <p class="mt-2 text-sm text-mute">Each square is an area and how many donors can give there today.</p>
+        @endif
 
         @forelse ($bands as $label => $donors)
             <section class="mt-7">

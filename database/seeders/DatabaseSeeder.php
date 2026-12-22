@@ -38,6 +38,7 @@ class DatabaseSeeder extends Seeder
                     'lat' => $areas[$area][0],
                     'lng' => $areas[$area][1],
                     'last_donated_on' => $gave <= 25 ? null : today()->subDays($gave <= 45 ? mt_rand(3, 80) : mt_rand(90, 600))->toDateString(),
+                    'reply_rate' => mt_rand(45, 98),
                     'donations' => $gave <= 25 ? 0 : mt_rand(1, 14),
                     'created_at' => now(),
                     'updated_at' => now(),

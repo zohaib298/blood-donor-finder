@@ -8,17 +8,20 @@ Choose a blood group and an area, see which donors nearby can give today, ask th
 
 ## What it does
 
-- **Finds donors who can really give.** Same group first, then other groups whose red cells are compatible (`app/Support/BloodGroup.php`), nearest first. Donors who gave in the last 12 weeks are left out until they are ready.
-- **Asks them.** A request goes to up to three donors per bag. Answers appear on the page as they arrive; the patient's family confirms who should come until every bag is covered.
-- **Donor card.** Make a card, see which open requests nearby you can help, offer to come, record a donation, pause, or delete it.
-- **Protects donors.** Lists show a first name and a neighbourhood, never a phone number. "Use my location" picks the neighbourhood on the device; the exact position is never sent to the server.
-- **Islamabad and Rawalpindi share donors**, as people there would expect.
+- **Reads WhatsApp messages.** Paste "Urgent B+ needed, 2 bottles, Shifa International Islamabad, tomorrow" and the form fills itself: group, bags, hospital, area and time. It is rule-based (`app/Support/MessageReader.php`), so it is instant and free, and it says what is missing instead of guessing.
+- **Finds donors who can really give.** Compatible groups only (`BloodGroup.php`), and nobody who gave in the last 12 weeks. Each donor gets a match score from distance, blood group and how often they answer (`Matcher.php`).
+- **Widens the search by itself.** A request starts within 5 km. If too few people say yes, it goes to 12 km, then 40 km, and stops as soon as every bag has a donor (`Dispatch.php`). Every step is listed on the page.
+- **Shows it live.** Answers arrive on the page and on a map, with a ring for how far the search has gone.
+- **Dashboard.** Shortages by region and blood group, donors finishing their rest in each of the next 12 weeks, and open requests.
+- **Donor card.** Requests nearby you can help, offers, a rest timer, a calendar reminder for the day you can give again, pause and delete.
+- **JSON API** at `/developers`: donors, compatibility, shortages, hospitals and message reading.
+- **Protects donors.** A first name and an area, never a phone number. Maps show areas, not people. "Use my location" picks the area on the device; the exact position is never sent to the server.
 
 ## How the demo works
 
-Answers from donors are simulated by `app/Support/Replies.php`, a pure function of the request and the clock, so there is no background worker. What a visitor types is kept in their own encrypted cookie for a day (`app/Support/Visitor.php`) and is never shown to anyone else.
+Answers from donors are simulated in `app/Support/Dispatch.php`, a pure function of the request and the clock, so there is no background worker and the waves take seconds instead of minutes. What a visitor types is kept in their own encrypted cookie for a day (`app/Support/Visitor.php`) and is never shown to anyone else.
 
-Before real use it would need: phone verification for donors, real notifications (SMS or WhatsApp) in place of `Replies`, and a permanent database.
+Before real use it would need: phone verification for donors, real notifications (SMS or WhatsApp) in place of the simulated answers, and a permanent database.
 
 ## Rules used
 
@@ -31,7 +34,7 @@ The blood bank always makes the final decision and cross-matches before a transf
 
 ## Stack
 
-Laravel 13, PHP 8.3, SQLite, Blade, Tailwind CSS 4, vanilla JavaScript, PHPUnit
+Laravel 13, PHP 8.3, SQLite, Blade, Tailwind CSS 4, vanilla JavaScript, MapLibre, PHPUnit
 
 ## Run it locally
 
@@ -44,8 +47,8 @@ npm install && npm run build
 php artisan serve
 ```
 
-Tests: `php artisan test`. They check the full compatibility table, rest periods, distance order, the request flow and that one visitor cannot open another's request.
+Tests: `php artisan test`. 35 tests: the full compatibility table, rest periods, match order, when the search widens and stops, real-life messages, shortage levels, the API, and that one visitor cannot open another's request.
 
-Area positions © OpenStreetMap contributors (ODbL). Fonts: Archivo and Noto Nastaliq Urdu (OFL).
+Area positions and hospital names © OpenStreetMap contributors (ODbL). Map by OpenFreeMap and OpenMapTiles. Font: Archivo (OFL).
 
 Built by [Zohaib Mustafa](https://portfolio-lilac-ten-70.vercel.app).

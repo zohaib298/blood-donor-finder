@@ -19,11 +19,11 @@ class Donor extends Model
      */
     public const REST_DAYS = 84;
 
-    protected $fillable = ['key', 'visitor', 'name', 'blood_group', 'city', 'area', 'lat', 'lng', 'last_donated_on', 'donations', 'paused'];
+    protected $fillable = ['key', 'visitor', 'name', 'blood_group', 'city', 'area', 'lat', 'lng', 'last_donated_on', 'donations', 'reply_rate', 'paused'];
 
     protected function casts(): array
     {
-        return ['lat' => 'float', 'lng' => 'float', 'last_donated_on' => 'date', 'donations' => 'integer', 'paused' => 'boolean'];
+        return ['lat' => 'float', 'lng' => 'float', 'last_donated_on' => 'date', 'donations' => 'integer', 'reply_rate' => 'integer', 'paused' => 'boolean'];
     }
 
     public function readyOn(): ?Carbon

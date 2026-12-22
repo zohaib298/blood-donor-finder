@@ -2,10 +2,7 @@
 @section('content')
 <form method="POST" action="{{ route('give.store') }}" class="mx-auto max-w-2xl">
     @csrf
-    <div class="flex flex-wrap items-end justify-between gap-x-8">
-        <h1 class="text-3xl font-black tracking-tight sm:text-4xl">Make a donor card</h1>
-        <p lang="ur" class="urdu text-2xl">خون دیں، زندگی بچائیں</p>
-    </div>
+    <h1 class="text-3xl font-black tracking-tight sm:text-4xl">Make a donor card</h1>
     <p class="mt-2 text-lg">In this demo your card stays in your own browser for one day. Nobody else sees it.</p>
     <fieldset class="mt-7"><legend class="mb-2 font-bold">Your blood group</legend><x-group-picker /></fieldset>
     <div class="mt-6 grid gap-6 sm:grid-cols-2">

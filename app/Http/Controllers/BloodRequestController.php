@@ -4,8 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\BloodRequest;
 use App\Support\BloodGroup;
+use App\Support\Dispatch;
+use App\Support\MessageReader;
 use App\Support\Place;
-use App\Support\Replies;
 use App\Support\Visitor;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,6 +24,19 @@ class BloodRequestController extends Controller
             'group' => in_array($http->query('group'), BloodGroup::ALL, true) ? $http->query('group') : null,
             'place' => Place::parse($http->query('place')),
         ]);
+    }
+
+    /** Fill the form from a pasted WhatsApp message. The message itself is not kept. */
+    public function read(Request $http): RedirectResponse
+    {
+        $text = $http->validate(['message' => ['required', 'string', 'max:1500']], ['message.required' => 'Paste a message first.'])['message'];
+        $found = MessageReader::read($text);
+        $labels = ['group' => 'blood group', 'units' => 'number of bags', 'hospital' => 'hospital', 'place' => 'area', 'needed' => 'when it is needed'];
+
+        return to_route('ask')
+            ->withInput(array_filter($found))
+            ->with('found', array_values(array_intersect_key($labels, array_filter($found))))
+            ->with('missing', array_values(array_diff_key($labels, array_filter($found))));
     }
 
     public function store(Request $http): RedirectResponse
@@ -65,13 +79,13 @@ class BloodRequestController extends Controller
 
     public function confirm(Request $http, string $token): RedirectResponse
     {
-        ['request' => $request, 'replies' => $replies] = $this->state($token);
-        $reply = $replies->first(fn ($r) => $r['yes'] && $r['donor']->key === $http->input('donor'));
+        ['request' => $request, 'dispatch' => $dispatch] = $this->state($token);
+        $reply = $dispatch->replies()->first(fn ($r) => $r['yes'] && $r['donor']->key === $http->input('donor'));
         abort_unless($reply, 422, 'That donor has not offered to come.');
 
         $confirmed = $request->confirmed ?? [];
-        if ($request->unitsLeft() > 0 && ! in_array($reply['donor']->key, $confirmed, true)) {
-            $request->update(['confirmed' => [...$confirmed, $reply['donor']->key]]);
+        if ($request->unitsLeft() > 0 && ! isset($confirmed[$reply['donor']->key])) {
+            $request->update(['confirmed' => [...$confirmed, $reply['donor']->key => (int) $request->created_at->diffInSeconds(now(), true)]]);
             $this->visitor->remember();
         }
 
@@ -99,8 +113,7 @@ class BloodRequestController extends Controller
     private function state(string $token): array
     {
         $request = $this->mine($token);
-        $asked = Replies::asked($request);
 
-        return ['request' => $request, 'asked' => $asked, 'replies' => Replies::until($request, $asked)];
+        return ['request' => $request, 'dispatch' => new Dispatch($request)];
     }
 }

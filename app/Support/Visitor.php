@@ -18,7 +18,7 @@ use Illuminate\Support\Str;
  */
 class Visitor
 {
-    private const COOKIE = 'bdf_visitor';
+    private const COOKIE = 'bdf_visitor2';
 
     private const REQUEST_FIELDS = ['token', 'blood_group', 'units', 'hospital', 'city', 'area', 'needed', 'confirmed', 'closed'];
 

@@ -4,7 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\BloodRequest;
 use App\Models\Donor;
-use App\Support\Replies;
+use App\Support\Dispatch;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -17,7 +17,7 @@ class RequestFlowTest extends TestCase
     /** Carry the visitor cookie from one response into the following requests. */
     private function keepCookie($response)
     {
-        $this->withCookie('bdf_visitor', $response->getCookie('bdf_visitor')->getValue());
+        $this->withCookie('bdf_visitor2', $response->getCookie('bdf_visitor2')->getValue());
 
         return $response;
     }
@@ -29,12 +29,12 @@ class RequestFlowTest extends TestCase
         $this->keepCookie($this->post('/ask', self::FORM)->assertRedirect());
         $r = BloodRequest::firstOrFail();
 
-        $this->get("/ask/{$r->token}")->assertOk()->assertSee('3 donors asked, 0 answered');
-        $first = Replies::asked($r)->first();
+        $this->get("/ask/{$r->token}")->assertOk()->assertSee('3 donors asked within 5 km, 0 answered');
+        $first = (new Dispatch($r))->asked[0]['donor'];
         $this->post("/ask/{$r->token}/confirm", ['donor' => $first->key])->assertStatus(422);
 
         $this->travel(6)->seconds();
-        $this->get("/ask/{$r->token}/replies")->assertSee('3 donors asked, 1 answered');
+        $this->get("/ask/{$r->token}/replies")->assertSee('3 donors asked within 5 km, 1 answered');
         $this->keepCookie($this->post("/ask/{$r->token}/confirm", ['donor' => $first->key])->assertRedirect());
         $this->get("/ask/{$r->token}")->assertSee('You have enough donors')->assertSee('Confirmed.');
     }
@@ -59,13 +59,49 @@ class RequestFlowTest extends TestCase
         $this->get("/ask/{$token}/replies")->assertNotFound();
     }
 
-    public function test_only_compatible_donors_are_asked_same_group_first(): void
+    public function test_only_compatible_donors_are_asked_and_the_same_group_is_preferred(): void
     {
         Donor::factory()->create(['blood_group' => 'O-']);
         Donor::factory()->create(['blood_group' => 'A+']);
-        Donor::factory()->create(['blood_group' => 'B+', 'lat' => 31.38, 'lng' => 74.18]);
+        Donor::factory()->create(['blood_group' => 'B+', 'lat' => 31.53, 'lng' => 74.35]);
 
-        $this->assertSame(['B+', 'O-'], Replies::asked(BloodRequest::factory()->create())->pluck('blood_group')->all());
+        $this->assertSame(['B+', 'O-'], (new Dispatch(BloodRequest::factory()->create()))->asked->map(fn ($a) => $a['donor']->blood_group)->all());
+    }
+
+    public function test_search_widens_only_while_too_few_say_yes(): void
+    {
+        $far = ['lat' => 31.42, 'lng' => 74.3430]; // about 10 km away
+        Donor::factory()->create(['name' => 'Near N.']);
+        Donor::factory()->create(['name' => 'Far F.', ...$far]);
+        $r = BloodRequest::factory()->create(['units' => 1]);
+
+        $early = new Dispatch($r, 29);
+        $this->assertSame([5, 1, 30], [$early->radius, $early->asked->count(), $early->nextAt]);
+        $later = new Dispatch($r, 31);
+        $this->assertSame([12, 2], [$later->radius, $later->asked->count()]);
+        $this->assertStringContainsString('Only 1 said yes, so we widened to 12 km', $later->log[0]['text']);
+
+        // Once enough donors are confirmed, nobody else is disturbed.
+        $r->confirmed = [Donor::where('name', 'Near N.')->first()->key => 8];
+        $done = new Dispatch($r, 300);
+        $this->assertSame(1, $done->asked->count());
+        $this->assertFalse($done->isActive());
+    }
+
+    public function test_pasted_message_fills_the_form(): void
+    {
+        $this->post('/ask/read', ['message' => 'O negative blood needed, 3 bags, PIMS hospital'])
+            ->assertRedirect('/ask')->assertSessionHas('missing', ['when it is needed']);
+        $this->get('/ask')->assertSee('Still needed: when it is needed')->assertSee('Pakistan Institute for Medical Sciences (PIMS)')
+            ->assertSee('value="Islamabad|G-8" selected', false);
+    }
+
+    public function test_calendar_reminder_only_while_resting(): void
+    {
+        $this->keepCookie($this->post('/give', ['name' => 'Zed', 'group' => 'B+', 'place' => 'Lahore|Mozang', 'fit' => '1', 'last_donated_on' => today()->subDays(10)->toDateString()]));
+        $this->get('/give/reminder.ics')->assertOk()->assertSee('DTSTART;VALUE=DATE:'.today()->addDays(74)->format('Ymd'));
+        $this->post('/give/pause');
+        $this->app->forgetScopedInstances();
     }
 
     public function test_request_validation(): void

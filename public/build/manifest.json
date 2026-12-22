@@ -1,6 +1,25 @@
 {
+  "node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url": {
+    "file": "assets/maplibre-gl-worker-DBsBPtst.js",
+    "name": "maplibre-gl-worker",
+    "src": "node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url",
+    "isDynamicEntry": true,
+    "assets": [
+      "assets/maplibre-gl-worker-BOrYnPHS.js"
+    ]
+  },
+  "node_modules/maplibre-gl/dist/maplibre-gl.css": {
+    "file": "assets/maplibre-gl-Bp8PX4d-.css",
+    "src": "node_modules/maplibre-gl/dist/maplibre-gl.css"
+  },
+  "node_modules/maplibre-gl/dist/maplibre-gl.mjs": {
+    "file": "assets/maplibre-gl-XCSuQNyM.js",
+    "name": "maplibre-gl",
+    "src": "node_modules/maplibre-gl/dist/maplibre-gl.mjs",
+    "isDynamicEntry": true
+  },
   "resources/css/app.css": {
-    "file": "assets/app-BtNvUV_r.css",
+    "file": "assets/app-C44jWdHJ.css",
     "name": "app",
     "names": [
       "app.css"
@@ -8,22 +27,29 @@
     "src": "resources/css/app.css",
     "isEntry": true,
     "assets": [
-      "assets/archivo-DY7AcnAa.woff2",
-      "assets/nastaliq-Dho-FYny.woff2"
+      "assets/archivo-DY7AcnAa.woff2"
     ]
   },
   "resources/fonts/archivo.woff2": {
     "file": "assets/archivo-DY7AcnAa.woff2",
     "src": "resources/fonts/archivo.woff2"
   },
-  "resources/fonts/nastaliq.woff2": {
-    "file": "assets/nastaliq-Dho-FYny.woff2",
-    "src": "resources/fonts/nastaliq.woff2"
-  },
   "resources/js/app.js": {
-    "file": "assets/app-FTqKS8Jl.js",
+    "file": "assets/app-B-DnCEjV.js",
     "name": "app",
     "src": "resources/js/app.js",
-    "isEntry": true
+    "isEntry": true,
+    "dynamicImports": [
+      "node_modules/maplibre-gl/dist/maplibre-gl.mjs",
+      "node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"
+    ]
+  },
+  "_worker_assets/maplibre-gl-worker-BOrYnPHS.js": {
+    "src": "node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs",
+    "file": "assets/maplibre-gl-worker-BOrYnPHS.js",
+    "isWorkerEntry": true,
+    "name": "maplibre-gl-worker",
+    "isDynamicEntry": false,
+    "isWorker": true
   }
 }

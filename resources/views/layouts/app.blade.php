@@ -23,6 +23,7 @@
             <nav class="flex items-center gap-5 font-semibold">
                 @if ($visitor->request)<a href="{{ route('ask.show', $visitor->request) }}" class="hover:text-vein">My request</a>@endif
                 <a href="{{ route('give') }}" class="hover:text-vein">{{ $visitor->donor ? 'My donor card' : 'Give blood' }}</a>
+                <a href="{{ route('dashboard') }}" class="hover:text-vein">Dashboard</a>
             </nav>
         </div>
     </header>
@@ -32,8 +33,8 @@
     </main>
     <footer class="mt-8 border-t border-line">
         <div class="mx-auto flex max-w-6xl flex-wrap justify-between gap-x-8 gap-y-2 px-4 py-6 text-sm text-mute sm:px-6">
-            <p>The blood bank always tests and cross-matches before a transfusion. Area positions © <a href="https://www.openstreetmap.org/copyright" class="underline">OpenStreetMap contributors</a>.</p>
-            <p>Built with Laravel by <a href="https://portfolio-lilac-ten-70.vercel.app" class="underline">Zohaib Mustafa</a>. <a href="https://github.com/zohaib298/blood-donor-finder" class="underline">Source code</a></p>
+            <p>The blood bank always tests and cross-matches before a transfusion. Areas, hospital names and maps © <a href="https://www.openstreetmap.org/copyright" class="underline">OpenStreetMap contributors</a>.</p>
+            <p><a href="{{ route('developers') }}" class="underline">API</a>. Built with Laravel by <a href="https://portfolio-lilac-ten-70.vercel.app" class="underline">Zohaib Mustafa</a>. <a href="https://github.com/zohaib298/blood-donor-finder" class="underline">Source code</a></p>
         </div>
     </footer>
 </body>

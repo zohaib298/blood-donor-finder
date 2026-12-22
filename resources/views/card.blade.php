@@ -19,6 +19,7 @@
         </div>
         <div class="mt-4 flex flex-wrap gap-2">
             @if ($donor->isReady())<form method="POST" action="{{ route('give.donated') }}">@csrf<button class="btn">I gave blood today</button></form>@endif
+            @if (! $donor->paused && ! $donor->isReady())<a href="{{ route('give.reminder') }}" class="btn">Add the date to my calendar</a>@endif
             <form method="POST" action="{{ route('give.pause') }}">@csrf<button class="btn">{{ $donor->paused ? 'Start again' : 'Pause' }}</button></form>
         </div>
         <form method="POST" action="{{ route('give.destroy') }}" class="mt-4">@csrf @method('DELETE')<button class="link">Delete my card</button></form>
