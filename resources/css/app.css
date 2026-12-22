@@ -1,0 +1,65 @@
+@import 'tailwindcss';
+@source '../views/**/*.blade.php';
+
+@font-face { font-family: 'Archivo'; src: url('../fonts/archivo.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+/* Cut down to the letters the interface uses: scripts/subset-urdu.sh */
+@font-face { font-family: 'Nastaliq'; src: url('../fonts/nastaliq.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+
+@theme {
+    --font-sans: 'Archivo', ui-sans-serif, system-ui, sans-serif;
+    --font-urdu: 'Nastaliq', 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif;
+    --color-ink: #1c1719;
+    --color-mute: #635a5d;
+    --color-line: #d9d3d5;
+    --color-vein: #8e1029;
+    --color-vein-deep: #6d0a1e;
+    --color-wash: #f6f3f4;
+    /* The colours blood banks print on bag labels: O blue, A yellow, B pink, AB white. */
+    --color-group-o: #9fd0f5;
+    --color-group-a: #ffdf57;
+    --color-group-b: #f9adc6;
+    --color-group-ab: #ffffff;
+}
+
+@layer base {
+    body { color: var(--color-ink); }
+    h1, h2 { font-stretch: 112%; }
+    :focus-visible { outline: 3px solid var(--color-vein); outline-offset: 3px; }
+    button, summary, select, label:has(input[type='checkbox'], input[type='radio']) { cursor: pointer; }
+    input:not([type='checkbox']):not([type='radio']):not([type='hidden']), select {
+        border: 2px solid var(--color-ink); border-radius: 3px; background: #fff; padding: 0.65rem 0.75rem; min-height: 48px;
+    }
+    input[type='checkbox'], input[type='radio'] { accent-color: var(--color-vein); }
+    ::placeholder { color: #6f6669; opacity: 1; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+}
+
+@layer components {
+    .urdu { font-family: var(--font-urdu); line-height: 2.1; direction: rtl; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; border: 2px solid var(--color-ink); border-radius: 3px; padding: 0.5rem 1.1rem; font-weight: 700; background: #fff; }
+    .btn:hover { background: var(--color-wash); }
+    .btn-main { border-color: var(--color-vein); background: var(--color-vein); color: #fff; }
+    .btn-main:hover { border-color: var(--color-vein-deep); background: var(--color-vein-deep); }
+    .link { color: var(--color-vein); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+    /* A blood-bag label. Everything scales from font-size. RhD negative groups
+       are printed in outline, as they are on real bags. */
+    .bag-label { display: grid; align-content: center; justify-items: center; border: 2px solid var(--color-ink); border-radius: 4px; background: var(--fill); color: var(--color-ink); }
+    .bag-label .g { font-size: 1em; line-height: 1; font-weight: 900; font-stretch: 125%; letter-spacing: -0.03em; white-space: nowrap; }
+    .bag-label.neg .g { color: transparent; -webkit-text-stroke: max(0.045em, 1.4px) var(--color-ink); }
+    .bag-label.is-card { display: block; justify-items: normal; }
+    .g-O { --fill: var(--color-group-o); }
+    .g-A { --fill: var(--color-group-a); }
+    .g-B { --fill: var(--color-group-b); }
+    .g-AB { --fill: var(--color-group-ab); }
+
+    .pick input { position: absolute; opacity: 0; pointer-events: none; }
+    .pick:hover .bag-label { transform: translateY(-3px); }
+    .pick .bag-label { transition: transform 120ms; }
+    .pick input:checked + .bag-label { outline: 5px solid var(--color-vein); outline-offset: 3px; }
+    .pick input:focus-visible + .bag-label { outline: 5px dashed var(--color-vein); outline-offset: 3px; }
+
+    .fresh { animation: fresh 1.6s ease-out; }
+    @keyframes fresh { from { background: var(--color-group-a); } }
+}

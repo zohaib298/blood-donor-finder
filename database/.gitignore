@@ -1,0 +1,2 @@
+*.sqlite*
+!blood-donors.sqlite

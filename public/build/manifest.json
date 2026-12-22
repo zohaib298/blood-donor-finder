@@ -1,0 +1,29 @@
+{
+  "resources/css/app.css": {
+    "file": "assets/app-BtNvUV_r.css",
+    "name": "app",
+    "names": [
+      "app.css"
+    ],
+    "src": "resources/css/app.css",
+    "isEntry": true,
+    "assets": [
+      "assets/archivo-DY7AcnAa.woff2",
+      "assets/nastaliq-Dho-FYny.woff2"
+    ]
+  },
+  "resources/fonts/archivo.woff2": {
+    "file": "assets/archivo-DY7AcnAa.woff2",
+    "src": "resources/fonts/archivo.woff2"
+  },
+  "resources/fonts/nastaliq.woff2": {
+    "file": "assets/nastaliq-Dho-FYny.woff2",
+    "src": "resources/fonts/nastaliq.woff2"
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-FTqKS8Jl.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true
+  }
+}
